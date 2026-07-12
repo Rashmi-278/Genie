@@ -1,0 +1,20 @@
+{
+  "name": "genie",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "convex": "convex dev",
+    "convex:deploy": "convex deploy",
+    "dev": "wrangler pages dev .",
+    "deploy": "wrangler pages deploy .",
+    "check": "node --check lib/genie-agent.js && node --check functions/_shared.js && node --check functions/api/wish.js && node --check functions/api/answer.js && node --check functions/api/checkin.js && echo all-js-ok"
+  },
+  "dependencies": {
+    "convex": "^1.17.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "wrangler": "^3.78.0"
+  }
+}

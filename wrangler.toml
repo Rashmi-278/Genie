@@ -1,0 +1,14 @@
+name = "genie"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "."
+
+# Secrets are NOT set here. Configure them per environment:
+#   Local dev:  copy .dev.vars.example -> .dev.vars  (git-ignored)
+#   Production: Cloudflare Pages dashboard -> Settings -> Environment variables,
+#               or:  npx wrangler pages secret put HERMES_KEY
+#
+# Required by functions/api/* (read from context.env in lib/genie-agent.js):
+#   HERMES_URL   Hermes chat-completions endpoint
+#   HERMES_KEY   Hermes bearer token
+#   TRELLO_KEY   Trello app key (server-side; the same key is public in index.html)
+#   CONVEX_URL   Convex deployment URL, e.g. https://<slug>.convex.cloud

@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local `wrangler pages dev`. Never commit the filled copy.
+HERMES_URL=https://your-hermes-endpoint/v1/chat/completions
+HERMES_KEY=your_hermes_bearer_token
+TRELLO_KEY=your_trello_app_key
+CONVEX_URL=https://your-deployment.convex.cloud

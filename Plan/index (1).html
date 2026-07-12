@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genie — a goal without a plan is just a wish</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#171310; --ink-soft:#5a4f45;
+    --paper:#EDE6D8; --paper-deep:#E2D8C4;
+    --brass:#B07419; --brass-deep:#6E4708;
+    --rule:#C6B99F; --verdict:#8E2C1B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh; display:flex; justify-content:center;
+    padding:40px 20px 80px;
+  }
+  .stage{width:100%;max-width:600px}
+
+  /* ---- beat 1: the claim ---- */
+  .claim{
+    font-family:'Instrument Serif',serif; font-style:italic;
+    font-size:30px; line-height:1.3; text-align:center; color:var(--ink);
+    margin:24px 0 6px;
+  }
+  .subclaim{
+    font-family:'JetBrains Mono',monospace; font-size:12px;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft);
+    text-align:center; margin-bottom:48px;
+  }
+
+  .lamp{display:block;margin:0 auto 8px;width:84px}
+  .lamp .b{fill:var(--brass);stroke:var(--brass-deep);stroke-width:3;stroke-linejoin:round}
+  .lamp .s{fill:none;stroke:var(--verdict);stroke-width:5;stroke-linecap:round}
+
+  /* ---- beat 2: the ask ---- */
+  .ask{
+    font-family:'Instrument Serif',serif; font-size:26px;
+    text-align:center; margin-bottom:24px;
+  }
+  .wishline{
+    display:flex; align-items:baseline; gap:10px;
+    border-bottom:1.5px solid var(--ink);
+    padding-bottom:10px; margin-bottom:10px;
+  }
+  .prefix{font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;color:var(--ink-soft);white-space:nowrap}
+  #wish{flex:1;border:0;background:transparent;outline:none;font-family:'Instrument Serif',serif;font-size:20px;color:var(--ink)}
+  #wish::placeholder{color:var(--rule)}
+  .hint{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);
+    margin-bottom:26px;
+  }
+
+  button{
+    width:100%;padding:15px;border:0;cursor:pointer;
+    background:var(--ink);color:var(--paper);
+    font-family:'JetBrains Mono',monospace;font-size:13px;
+    letter-spacing:.16em;text-transform:uppercase;
+  }
+  button:hover{background:var(--verdict)}
+  button:disabled{opacity:.4;cursor:wait}
+  button:focus-visible{outline:2px solid var(--verdict);outline-offset:3px}
+
+  /* ---- beat 3: the interview ---- */
+  #interview{display:none;margin-top:8px}
+  .torch{
+    display:flex;gap:6px;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;
+    color:var(--rule);margin-bottom:30px;
+  }
+  .torch span.lit{color:var(--brass-deep)}
+  .ledger{margin-bottom:26px}
+  .qa{margin-bottom:22px}
+  .qa .q{
+    font-family:'Instrument Serif',serif;font-size:20px;line-height:1.45;
+    margin-bottom:6px;
+  }
+  .qa .note{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .qa .a{
+    font-size:15px;line-height:1.6;color:var(--ink-soft);
+    border-left:2px solid var(--rule);padding-left:12px;
+  }
+  .qa.past{opacity:.45}
+  .answerline{
+    display:flex;gap:12px;align-items:flex-end;
+    border-bottom:1.5px solid var(--ink);padding-bottom:10px;margin-bottom:16px;
+  }
+  #answer{
+    flex:1;border:0;background:transparent;outline:none;resize:none;
+    font-family:'Inter',sans-serif;font-size:16px;line-height:1.5;color:var(--ink);
+    min-height:26px;max-height:120px;
+  }
+  #answer::placeholder{color:var(--rule)}
+  .send{width:auto;padding:10px 18px}
+
+  /* ---- beat 4+5: the verdict (paper) ---- */
+  #verdict{display:none;margin-top:12px}
+  .card{
+    background:var(--paper-deep);border:1.5px solid var(--ink);
+    padding:36px 30px;
+  }
+  .lbl{
+    font-family:'JetBrains Mono',monospace;font-size:10px;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  .target{font-family:'Instrument Serif',serif;font-size:24px;line-height:1.35;margin-bottom:8px}
+  .northstar{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);
+    margin-bottom:28px;
+  }
+  .fitline{
+    font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.1em;
+    text-transform:uppercase;margin-bottom:10px;color:var(--brass-deep);
+  }
+  .fitline.bad{color:var(--verdict)}
+  .vtext{font-size:15px;line-height:1.7;margin-bottom:28px}
+  .rulehr{border:0;border-top:1px solid var(--rule);margin:0 0 28px}
+  .handle{display:flex;gap:14px;margin-bottom:20px}
+  .handle .n{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--brass);padding-top:4px}
+  .handle .ifthen{font-size:15px;line-height:1.55;font-weight:500;margin-bottom:4px}
+  .handle .why{font-size:13.5px;line-height:1.55;color:var(--ink-soft)}
+  .handle .due{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--brass-deep);margin-top:5px}
+  .closing{
+    font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;
+    color:var(--ink-soft);margin:26px 0 22px;
+  }
+  .boardline{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;
+    padding-top:18px;border-top:1px solid var(--rule);
+  }
+  .boardline a{color:var(--brass-deep)}
+  .actions{display:flex;gap:10px;margin-top:18px}
+  .err{color:var(--verdict);font-size:14px;margin-top:14px;display:none}
+  .thinking{display:none;text-align:center;padding:34px 0}
+  .thinking p{font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:var(--ink-soft)}
+  .puff{width:9px;height:9px;border-radius:50%;background:var(--brass);margin:0 auto 16px;animation:rise 1.6s ease-out infinite}
+  @keyframes rise{0%{transform:translateY(12px) scale(.6);opacity:0}50%{opacity:1}100%{transform:translateY(-20px) scale(1.5);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.puff{animation:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+
+  <!-- beat 1 -->
+  <svg class="lamp" viewBox="0 0 120 110" role="img" aria-label="A lamp with smoke curling into a question mark">
+    <path class="s" d="M60 40 C60 26 44 24 44 12 C44 3 56 0 63 5 C70 10 68 21 59 26 C54 29 53 34 53 38"/>
+    <circle cx="53" cy="48" r="3.5" fill="#8E2C1B"/>
+    <path class="b" d="M28 72 C28 60 42 54 60 54 C78 54 92 60 92 72 C92 82 78 88 60 88 C42 88 28 82 28 72 Z"/>
+    <path class="b" d="M92 68 C102 65 110 62 116 58 C118 63 114 70 106 74 C98 78 96 78 92 77 Z"/>
+    <path class="b" d="M24 84 L96 84 C99 84 100 87 99 90 L97 95 C95 99 92 100 89 100 L31 100 C28 100 25 99 23 95 L21 90 C20 87 21 84 24 84 Z"/>
+  </svg>
+  <h1 class="claim">A goal without a plan<br>is just a wish.</h1>
+  <p class="subclaim">The Genie turns wishes into plans</p>
+
+  <!-- beat 2 -->
+  <section id="intake">
+    <h2 class="ask">What do you wish to achieve in the next three months?</h2>
+    <div class="wishline">
+      <span class="prefix">I wish to</span>
+      <input id="wish" autofocus autocomplete="off" placeholder="get to ramen profitability">
+    </div>
+    <p class="hint">One wish. The classic mistake is asking for three.</p>
+    <button id="start">Make the wish</button>
+    <p class="err" id="err"></p>
+  </section>
+
+  <!-- beat 3 -->
+  <section id="interview">
+    <div class="torch" aria-label="TORCH progress">
+      <span data-s="T">T</span><span data-s="O">O</span><span data-s="R">R</span><span data-s="C">C</span><span data-s="H">H</span>
+    </div>
+    <div class="ledger" id="ledger"></div>
+    <div class="answerline">
+      <textarea id="answer" rows="1" placeholder="Answer the Genie"></textarea>
+      <button class="send" id="send">Answer</button>
+    </div>
+  </section>
+
+  <div class="thinking" id="thinking">
+    <div class="puff"></div>
+    <p id="thinkingText">The Genie is listening…</p>
+  </div>
+
+  <!-- beat 4 + 5 -->
+  <section id="verdict">
+    <div class="card" id="card">
+      <p class="lbl">The wish</p>
+      <p class="target" id="c-target"></p>
+      <p class="northstar" id="c-north"></p>
+
+      <p class="fitline" id="c-fit"></p>
+      <p class="vtext" id="c-verdict"></p>
+
+      <hr class="rulehr">
+      <p class="lbl">The plan</p>
+      <div id="c-handles"></div>
+
+      <p class="closing" id="c-closing"></p>
+      <p class="boardline" id="c-board"></p>
+    </div>
+    <div class="actions">
+      <button id="keep">Keep the verdict</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://api.trello.com/1/client.js?key=YOUR_TRELLO_KEY"></script>
+<script>
+const $ = id => document.getElementById(id);
+let sessionId = null;
+let trelloToken = null;
+let lastQ = null;
+
+/* ---- start: Trello auth then first question ---- */
+$('start').onclick = () => {
+  const wish = $('wish').value.trim();
+  if (!wish) return fail('The Genie needs a wish.');
+
+  if (!trelloToken) {
+    Trello.authorize({
+      type: 'popup',
+      name: 'Genie',
+      scope: { read: true, write: true },
+      expiration: 'never',
+      success: () => { trelloToken = Trello.token(); begin(wish); },
+      error: () => fail('The Genie could not reach your board. It needs one to write the plan on.')
+    });
+    return;
+  }
+  begin(wish);
+};
+
+async function begin(wish) {
+  think('The Genie is considering your wish…');
+  try {
+    const out = await api('/api/wish', { wish, trelloToken });
+    sessionId = out.sessionId;
+    $('intake').style.display = 'none';
+    $('interview').style.display = 'block';
+    showQuestion(out);
+  } catch (e) { fail(e.message); }
+  finally { think(null); }
+}
+
+/* ---- interview loop ---- */
+$('send').onclick = async () => {
+  const answer = $('answer').value.trim();
+  if (!answer) return;
+
+  commitAnswer(answer);
+  $('answer').value = '';
+  think('The Genie is listening…');
+
+  try {
+    const out = await api('/api/answer', { sessionId, answer });
+    if (out.done) return showVerdict(out);
+    showQuestion(out);
+  } catch (e) { fail(e.message); }
+  finally { think(null); }
+};
+
+function showQuestion(out) {
+  lastQ = out;
+  lightTorch(out.step);
+  const qa = document.createElement('div');
+  qa.className = 'qa';
+  qa.innerHTML = `${out.note ? `<p class="note"></p>` : ''}<p class="q"></p>`;
+  if (out.note) qa.querySelector('.note').textContent = out.note;
+  qa.querySelector('.q').textContent = out.question;
+  $('ledger').appendChild(qa);
+  $('answer').focus();
+  qa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function commitAnswer(text) {
+  const current = $('ledger').lastElementChild;
+  if (current) {
+    const a = document.createElement('p');
+    a.className = 'a';
+    a.textContent = text;
+    current.appendChild(a);
+    [...$('ledger').children].forEach(c => { if (c !== current) c.classList.add('past'); });
+  }
+}
+
+function lightTorch(step) {
+  const order = ['T','O','R','C','H'];
+  const idx = order.indexOf(step);
+  document.querySelectorAll('.torch span').forEach((el, i) => {
+    el.classList.toggle('lit', i <= idx);
+  });
+}
+
+/* ---- verdict ---- */
+function showVerdict(v) {
+  $('interview').style.display = 'none';
+
+  $('c-target').textContent = v.target;
+  $('c-north').textContent = 'serves: ' + v.north_star;
+  $('c-fit').textContent = v.fits ? 'The Genie says: this fits.' : 'The Genie says: this does not fit.';
+  $('c-fit').classList.toggle('bad', !v.fits);
+  $('c-verdict').textContent = v.verdict;
+  $('c-closing').textContent = v.closing;
+
+  const b = $('c-board');
+  b.innerHTML = 'Your wish is now a plan · <a target="_blank" rel="noopener"></a>';
+  const a = b.querySelector('a');
+  a.href = v.board.url; a.textContent = 'see the board';
+
+  $('c-handles').innerHTML = v.handles.map((h, i) => `
+    <div class="handle">
+      <span class="n">0${i+1}</span>
+      <div>
+        <p class="ifthen"></p>
+        <p class="why"></p>
+        <p class="due"></p>
+      </div>
+    </div>`).join('');
+  [...document.querySelectorAll('.handle')].forEach((el, i) => {
+    const h = v.handles[i];
+    el.querySelector('.ifthen').textContent = `If ${h.if}, then ${h.then}.`;
+    el.querySelector('.why').textContent = h.why;
+    el.querySelector('.due').textContent = 'by ' + h.due;
+  });
+
+  $('verdict').style.display = 'block';
+  $('verdict').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ---- keep the verdict (the viral object) ---- */
+$('keep').onclick = async () => {
+  const canvas = await html2canvas($('card'), { scale: 2, backgroundColor: '#E2D8C4' });
+  const link = document.createElement('a');
+  link.download = 'genie-verdict.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+};
+
+/* ---- plumbing ---- */
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error('The lamp is cold. Try again.');
+  return res.json();
+}
+function fail(msg) { $('err').textContent = msg; $('err').style.display = 'block'; }
+function think(msg) {
+  $('thinking').style.display = msg ? 'block' : 'none';
+  if (msg) $('thinkingText').textContent = msg;
+  $('send').disabled = !!msg;
+  $('start').disabled = !!msg;
+}
+$('wish').addEventListener('keydown', e => { if (e.key === 'Enter') $('start').click(); });
+$('answer').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('send').click(); }
+});
+</script>
+</body>
+</html>
