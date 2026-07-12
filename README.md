@@ -17,25 +17,32 @@ between the wish they declared and the week they actually lived.
 | Layer      | Tech                          | Role                                   |
 |------------|-------------------------------|----------------------------------------|
 | Page       | static `index.html`           | claim → ask → interview → verdict → keep |
-| API        | Cloudflare Pages Functions    | three endpoints in `functions/api/`     |
+| API        | Serverless functions          | three endpoints — Cloudflare `functions/api/` **and** Vercel `api/` |
 | Core       | `lib/genie-agent.js`          | TORCH prompt, Trello write, check-in     |
 | LLM        | Hermes (stateless)            | runs the interview, returns strict JSON  |
 | Sessions   | Convex `sessions` table       | the memory Hermes doesn't keep           |
 | Plan store | Trello board (the founder's)  | where the plan lives and is read back    |
 
+The core (`lib/genie-agent.js`) takes `env` explicitly, so it runs unchanged on
+either platform — Cloudflare passes `context.env`, Vercel passes `process.env`.
+
 ## Layout
 
     index.html                 the page
-    functions/
+    functions/                 Cloudflare Pages Functions
       _shared.js               json / bad / CORS helpers
       api/wish.js              POST /api/wish    -> first question
       api/answer.js            POST /api/answer  -> next question | the plan
       api/checkin.js           POST /api/checkin -> starvation verdict
+    api/                       Vercel Serverless Functions (same three routes)
+      _lib.js                  body-parse / CORS / error-envelope wrapper
+      wish.js  answer.js  checkin.js
     lib/genie-agent.js         step() + checkIn() + Hermes/Trello/Convex plumbing
     convex/
       schema.ts                sessions table
       sessions.ts              create / get / update / complete
-    wrangler.toml              Pages config
+    wrangler.toml              Cloudflare Pages config
+    vercel.json                Vercel config (cleanUrls; api/ auto-detected)
     Plan/                      the source-of-truth design docs (TORCH, GROUNDING, BUILD)
 
 ## Endpoints
@@ -73,13 +80,35 @@ The final plan payload (`done:true`) carries `target`, `north_star`, `obstacle`,
 
        npm run dev
 
-## Deploy (Cloudflare Pages)
+## Deploy — Cloudflare Pages
 
     npm run deploy         # wrangler pages deploy .
 
 Set the four secrets in the Pages dashboard (Settings → Environment variables)
 or via `npx wrangler pages secret put HERMES_KEY` (repeat per key). Deploy Convex
 to production with `npx convex deploy`.
+
+## Deploy — Vercel
+
+The repo is Vercel-ready with no legacy config: `index.html` is served as a
+static asset and `api/*.js` are auto-detected as serverless functions. `vercel.json`
+only sets `cleanUrls`.
+
+1. Push to GitHub (done), then in the Vercel dashboard: **Add New → Project →
+   import `Rashmi-278/Genie`**. Framework preset: **Other**. No build command,
+   output dir is the repo root — accept the defaults.
+2. Add the four env vars in **Settings → Environment Variables** (Production +
+   Preview): `HERMES_URL`, `HERMES_KEY`, `TRELLO_KEY`, `CONVEX_URL`.
+3. Deploy. Every subsequent `git push` to `main` auto-deploys.
+
+CLI alternative:
+
+    npx vercel            # first run links the project
+    npx vercel --prod     # promote to production
+
+Note: Vercel and Cloudflare serve the *same* `/api/wish|answer|checkin` routes,
+so `index.html` needs no changes to switch platforms. Deploy Convex once with
+`npx convex deploy` regardless of which host you pick.
 
 ## Verify the loop
 
