@@ -48,30 +48,18 @@
     padding-bottom:10px; margin-bottom:10px;
   }
   .prefix{font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;color:var(--ink-soft);white-space:nowrap}
-  #wish{flex:1;border:0;background:transparent;outline:none;font-family:'Instrument Serif',serif;font-size:20px;color:var(--ink)}
-  #wish::placeholder{color:var(--rule)}
+  #wish,#email{flex:1;border:0;background:transparent;outline:none;font-family:'Instrument Serif',serif;font-size:20px;color:var(--ink)}
+  #wish::placeholder,#email::placeholder{color:var(--rule)}
   .hint{
     font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);
     margin-bottom:26px;
   }
 
-  /* ---- waitlist ---- */
-  #waitlist{
-    margin-top:34px;padding-top:30px;border-top:1px solid var(--rule);
-  }
-  .wl-or{
-    font-family:'JetBrains Mono',monospace;font-size:11px;
-    letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
-    text-align:center;margin-bottom:20px;
-  }
-  #email{
-    flex:1;border:0;background:transparent;outline:none;
-    font-family:'Instrument Serif',serif;font-size:20px;color:var(--ink);
-  }
-  #email::placeholder{color:var(--rule)}
+  /* ---- waitlist gate ---- */
+  #intake{display:none}
   .wl-done{
     font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--brass-deep);
-    margin-top:14px;display:none;
+    letter-spacing:.06em;margin-bottom:24px;display:none;
   }
 
   button{
@@ -180,28 +168,30 @@
   <h1 class="claim">A goal without a plan<br>is just a wish.</h1>
   <p class="subclaim">Make your wishes come true!!</p>
 
-  <!-- beat 2 -->
+  <!-- beat 1.5: the gate — sign up first -->
+  <section id="gate">
+    <h2 class="ask">First, join the waitlist.</h2>
+    <div class="wishline">
+      <span class="prefix">My email is</span>
+      <input id="email" type="email" autocomplete="email" inputmode="email" autofocus placeholder="you@startup.com">
+    </div>
+    <p class="hint">The Genie grants wishes to those on the list.</p>
+    <button id="join">Join the waitlist</button>
+    <p class="err" id="wlErr"></p>
+  </section>
+
+  <!-- beat 2: the wish (revealed after signup) -->
   <section id="intake">
+    <p class="wl-done" id="wlDone"></p>
     <h2 class="ask">What do you wish to achieve in the next three months?</h2>
     <div class="wishline">
       <span class="prefix">I wish to</span>
-      <input id="wish" autofocus autocomplete="off" placeholder="get to ramen profitability">
+      <input id="wish" autocomplete="off" placeholder="get to ramen profitability">
     </div>
     <p class="hint">One wish. The classic mistake is asking for three.</p>
     <button id="start">Make the wish</button>
     <p class="err" id="err"></p>
-  </section>
 
-  <!-- waitlist -->
-  <section id="waitlist">
-    <p class="wl-or">or join the waitlist</p>
-    <div class="wishline">
-      <span class="prefix">My email is</span>
-      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@startup.com">
-    </div>
-    <button id="join">Join the waitlist</button>
-    <p class="wl-done" id="wlDone"></p>
-    <p class="err" id="wlErr"></p>
   </section>
 
   <!-- beat 3 -->
@@ -278,14 +268,13 @@ async function begin(wish) {
     const out = await api('/api/wish', { wish, trelloToken });
     sessionId = out.sessionId;
     $('intake').style.display = 'none';
-    $('waitlist').style.display = 'none';
     $('interview').style.display = 'block';
     showQuestion(out);
   } catch (e) { fail(e.message); }
   finally { think(null); }
 };
 
-/* ---- waitlist ---- */
+/* ---- gate: sign up, then reveal the wish ---- */
 $('join').onclick = async () => {
   const email = $('email').value.trim();
   $('wlErr').style.display = 'none';
@@ -297,11 +286,14 @@ $('join').onclick = async () => {
   $('join').disabled = true;
   try {
     const out = await api('/api/signup', { email, source: 'landing' });
+    // gate opens: hide signup, reveal the wish
+    $('gate').style.display = 'none';
     $('wlDone').textContent = out.already
-      ? 'You are already on the list. The Genie remembers.'
-      : 'You are on the list. The Genie will call.';
+      ? 'Welcome back. The Genie remembers you. Now — the wish.'
+      : 'You are on the list. Now the Genie will grant one wish.';
     $('wlDone').style.display = 'block';
-    $('email').value = '';
+    $('intake').style.display = 'block';
+    $('wish').focus();
   } catch (e) {
     $('wlErr').textContent = 'The lamp is cold. Try again.';
     $('wlErr').style.display = 'block';

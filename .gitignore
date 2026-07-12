@@ -17,3 +17,6 @@ convex/_generated/
 # Logs / OS cruft
 *.log
 .DS_Store
+
+# Claude Code local session dir
+.claude/
