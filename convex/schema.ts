@@ -19,4 +19,12 @@ export default defineSchema({
     ),
     completedAt: v.optional(v.number()),
   }),
+
+  // The waitlist. One row per signup; email is the dedupe key.
+  signups: defineTable({
+    email: v.string(),
+    name: v.optional(v.string()),
+    source: v.optional(v.string()), // e.g. "twitter", "landing"
+    createdAt: v.number(),
+  }).index("by_email", ["email"]),
 });

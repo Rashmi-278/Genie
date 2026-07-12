@@ -55,6 +55,25 @@
     margin-bottom:26px;
   }
 
+  /* ---- waitlist ---- */
+  #waitlist{
+    margin-top:34px;padding-top:30px;border-top:1px solid var(--rule);
+  }
+  .wl-or{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+    text-align:center;margin-bottom:20px;
+  }
+  #email{
+    flex:1;border:0;background:transparent;outline:none;
+    font-family:'Instrument Serif',serif;font-size:20px;color:var(--ink);
+  }
+  #email::placeholder{color:var(--rule)}
+  .wl-done{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--brass-deep);
+    margin-top:14px;display:none;
+  }
+
   button{
     width:100%;padding:15px;border:0;cursor:pointer;
     background:var(--ink);color:var(--paper);
@@ -173,6 +192,18 @@
     <p class="err" id="err"></p>
   </section>
 
+  <!-- waitlist -->
+  <section id="waitlist">
+    <p class="wl-or">or join the waitlist</p>
+    <div class="wishline">
+      <span class="prefix">My email is</span>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@startup.com">
+    </div>
+    <button id="join">Join the waitlist</button>
+    <p class="wl-done" id="wlDone"></p>
+    <p class="err" id="wlErr"></p>
+  </section>
+
   <!-- beat 3 -->
   <section id="interview">
     <div class="torch" aria-label="TORCH progress">
@@ -247,13 +278,38 @@ async function begin(wish) {
     const out = await api('/api/wish', { wish, trelloToken });
     sessionId = out.sessionId;
     $('intake').style.display = 'none';
+    $('waitlist').style.display = 'none';
     $('interview').style.display = 'block';
     showQuestion(out);
   } catch (e) { fail(e.message); }
   finally { think(null); }
-}
+};
 
-/* ---- interview loop ---- */
+/* ---- waitlist ---- */
+$('join').onclick = async () => {
+  const email = $('email').value.trim();
+  $('wlErr').style.display = 'none';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    $('wlErr').textContent = 'The Genie needs a valid email.';
+    $('wlErr').style.display = 'block';
+    return;
+  }
+  $('join').disabled = true;
+  try {
+    const out = await api('/api/signup', { email, source: 'landing' });
+    $('wlDone').textContent = out.already
+      ? 'You are already on the list. The Genie remembers.'
+      : 'You are on the list. The Genie will call.';
+    $('wlDone').style.display = 'block';
+    $('email').value = '';
+  } catch (e) {
+    $('wlErr').textContent = 'The lamp is cold. Try again.';
+    $('wlErr').style.display = 'block';
+  } finally {
+    $('join').disabled = false;
+  }
+};
+$('email').addEventListener('keydown', e => { if (e.key === 'Enter') $('join').click(); });
 $('send').onclick = async () => {
   const answer = $('answer').value.trim();
   if (!answer) return;
